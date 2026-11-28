@@ -179,7 +179,7 @@ const listVars=[
   {id:'sorted',name:'Sorted',desc:'Ascending values, for merge/insert problems.',gen:LL(AG.sorted)},
   {id:'dups',name:'Duplicates',desc:'Values from {0..3}, for remove-duplicates problems.',gen:LL(AG.dups)},
   {id:'palin',name:'Palindrome',desc:'Reads the same forwards and backwards.',gen:(r,n)=>{const h=AG.random(r,Math.ceil(n/2));return{vals:h.concat(h.slice(0,Math.floor(n/2)).reverse()),pos:-1}}},
-  {id:'cycle',name:'With a cycle',desc:'Tail points back to a random earlier node (pos). Floyd cycle detection.',gen:(r,n)=>({vals:AG.unique(r,Math.max(n,1)),pos:ri(r,0,Math.max(n,1)-1)})},
+  {id:'cycle',name:'With a cycle',desc:'Tail points back to a random earlier node (pos). Floyd cycle detection.',gen:(r,n)=>n===0?{vals:[],pos:-1}:{vals:AG.unique(r,n),pos:ri(r,0,n-1)}},
   {id:'tiny',name:'Tiny (0–2 nodes)',desc:'Empty, single, or two nodes.',gen:(r)=>({vals:AG.random(r,ri(r,0,2)),pos:-1}),fixed:true}
 ];
 
@@ -240,7 +240,7 @@ const graphVars=[
   {id:'disc',name:'Disconnected',desc:'Two separate components. Tests BFS/DFS that only start from node 0.',gen:(r,n)=>{
     if(n<2)return G(false,[],n);const c=ri(r,1,n-1);
     const e=spanning(r,ids(c)).concat(spanning(r,arr(n-c,i=>c+i)));return G(false,addExtra(r,n,e,ri(r,0,1),false).filter(([u,v])=>(u<c)===(v<c)),n)}},
-  {id:'cycle',name:'Single cycle',desc:'Ring 0–1–…–(n−1)–0.',gen:(r,n)=>G(false,n<3?arr(Math.max(n-1,0),i=>[i,i+1]):arr(n,i=>[i,(i+1)%n]),n)},
+  {id:'cycle',name:'Single cycle',desc:'A simple undirected ring for n ≥ 3; smaller sizes fall back to a path.',gen:(r,n)=>G(false,n<3?arr(Math.max(n-1,0),i=>[i,i+1]):arr(n,i=>[i,(i+1)%n]),n)},
   {id:'complete',name:'Complete (max 7 nodes)',desc:'Every pair connected.',gen:(r,n)=>{n=Math.min(n,7);const e=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)e.push([i,j]);return G(false,e,n)}},
   {id:'weighted',name:'Weighted',desc:'Connected, weights 1–9. For Dijkstra, Prim, Kruskal.',gen:(r,n)=>G(false,connected(r,n).map(([u,v])=>[u,v,ri(r,1,9)]),n)},
   {id:'dag',name:'Directed acyclic (DAG)',desc:'Labels are shuffled, so edges do not always go from smaller to larger id. For topological sort.',gen:(r,n)=>{
@@ -276,7 +276,7 @@ const balanced=(r,n)=>{let s='',st=[],left=Math.floor(n/2);const T=['()','[]','{
 const strVars=[
   {id:'random',name:'Random lowercase',desc:'Letters a–z.',gen:(r,n)=>str(r,n,'abcdefghijklmnopqrstuvwxyz')},
   {id:'small',name:'Small alphabet {a,b}',desc:'Lots of repeats. Sliding window, substring problems.',gen:(r,n)=>str(r,n,'ab')},
-  {id:'palin',name:'Palindrome',desc:'Odd or even length.',gen:(r,n)=>{const h=str(r,Math.ceil(n/2),'abc'),m=r()<.5?h.slice(0,-1):h;return h+Array.from(m).reverse().join('')}},
+  {id:'palin',name:'Palindrome',desc:'Odd or even length.',gen:(r,n)=>{const h=str(r,Math.ceil(n/2),'abc'),m=n%2?h.slice(0,-1):h;return h+Array.from(m).reverse().join('')}},
   {id:'same',name:'All same character',desc:'e.g. "aaaa". Edge case for compression, uniqueness.',gen:(r,n)=>pick(r,'abc').repeat(n)},
   {id:'pattern',name:'Repeating pattern',desc:'A short block repeated. Prefix function / KMP.',gen:(r,n)=>{const b=str(r,ri(r,2,3),'abc');return b.repeat(Math.ceil(n/b.length)).slice(0,n)}},
   {id:'bal',name:'Balanced brackets',desc:'Valid ()[]{} sequence. Always even length.',gen:balanced},
