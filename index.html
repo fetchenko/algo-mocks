@@ -243,6 +243,7 @@ const graphVars=[
   {id:'cycle',name:'Single cycle',desc:'A simple undirected ring for n ≥ 3; smaller sizes fall back to a path.',gen:(r,n)=>G(false,n<3?arr(Math.max(n-1,0),i=>[i,i+1]):arr(n,i=>[i,(i+1)%n]),n)},
   {id:'complete',name:'Complete (max 7 nodes)',desc:'Every pair connected.',gen:(r,n)=>{n=Math.min(n,7);const e=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)e.push([i,j]);return G(false,e,n)}},
   {id:'weighted',name:'Weighted',desc:'Connected, weights 1–9. For Dijkstra, Prim, Kruskal.',gen:(r,n)=>G(false,connected(r,n).map(([u,v])=>[u,v,ri(r,1,9)]),n)},
+  {id:'weighted-disconnected',name:'Weighted with disconnected node',desc:'One isolated node with no incident edges; all remaining nodes form a connected weighted component. For testing unreachable nodes in Dijkstra.',gen:(r,n)=>{if(n<2)return G(false,[],n);const isolated=ri(r,0,n-1),active=ids(n).filter(i=>i!==isolated);return G(false,spanning(r,active).map(([u,v])=>[u,v,ri(r,1,9)]),n)}},
   {id:'dag',name:'Directed acyclic (DAG)',desc:'Labels are shuffled, so edges do not always go from smaller to larger id. For topological sort.',gen:(r,n)=>{
     const p=shuffle(r,ids(n)),e=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(r()<.4)e.push([p[i],p[j]]);return G(true,e,n)}},
   {id:'digraph',name:'Directed with cycle',desc:'A guaranteed directed cycle of varying length, plus optional extra directed edges.',gen:(r,n)=>{
